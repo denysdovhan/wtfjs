@@ -4,7 +4,6 @@ import fs from "node:fs";
 import { join } from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import through2 from "through2";
 import pager from "default-pager";
 import msee from "msee";
 import boxen from "boxen";
@@ -15,7 +14,6 @@ import meow from "meow";
 const require = createRequire(import.meta.url);
 const pkg = require("./package.json");
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
-const { obj } = through2;
 
 const cli = meow(
   [
@@ -72,28 +70,24 @@ const translation = join(
   !lang ? "./README.md" : `./README-${lang}.md`
 );
 
-fs.stat(translation, function (err, stats) {
+fs.readFile(translation, "utf8", function (err, markdown) {
   if (err) {
-    console.log("The %s translation does not exist", chalk.bold(lang));
+    if (err.code === "ENOENT") {
+      console.log("The %s translation does not exist", chalk.bold(lang));
+    } else {
+      console.error(err.message);
+      process.exitCode = 1;
+    }
     return;
   }
 
-  fs.createReadStream(translation)
-    .pipe(
-      obj(function (chunk, enc, cb) {
-        const message = [];
-
-        if (notifier.update) {
-          message.push(
-            `Update available: {green.bold ${notifier.update.latest}} {dim current: ${notifier.update.current}}`
-          );
-          message.push(`Run {blue npm install -g ${pkg.name}} to update.`);
-          this.push(boxen(message.join("\n"), boxenOpts));
-        }
-
-        this.push(msee.parse(chunk.toString(), mseeOpts));
-        cb();
-      })
-    )
-    .pipe(pager());
+  const output = pager();
+  if (notifier.update) {
+    const message = [
+      `Update available: {green.bold ${notifier.update.latest}} {dim current: ${notifier.update.current}}`,
+      `Run {blue npm install -g ${pkg.name}} to update.`,
+    ];
+    output.write(boxen(message.join("\n"), boxenOpts));
+  }
+  output.end(msee.parse(markdown, mseeOpts));
 });

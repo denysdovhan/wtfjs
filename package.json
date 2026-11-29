@@ -46,7 +46,6 @@
     "default-pager": "^1.1.0",
     "meow": "^10.1.4",
     "msee": "^0.3.3",
-    "through2": "^4.0.2",
     "update-notifier": "^6.0.2"
   },
   "lint-staged": {
