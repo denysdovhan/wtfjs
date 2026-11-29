@@ -61,11 +61,7 @@ const notifier = updateNotifier({ pkg });
 process.env.PAGER = process.env.PAGER || "less";
 process.env.LESS = process.env.LESS || "FRX";
 
-const lang = (cli.flags.lang || "")
-  .toLowerCase()
-  .split("-")
-  .map((l, i) => (i === 0 ? l : l.toUpperCase()))
-  .join("-");
+const lang = (cli.flags.lang || "").toLowerCase();
 
 const translation = join(
   __dirname,
